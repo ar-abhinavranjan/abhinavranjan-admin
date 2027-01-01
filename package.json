@@ -2,7 +2,7 @@
   "name": "abhinavranjan-admin",
   "version": "1.0.0",
   "private": true,
-  "description": "AR. Admin panel: messages and appointments for abhinavranjan.qzz.io",
+  "description": "AR. Public Portfolio Management (AR. PPM): portfolio messages, appointments, and content management for abhinavranjan.qzz.io",
   "engines": { "node": ">=18" },
   "scripts": {
     "test": "node tools/selftest.js && node tools/selftest-content.js",
