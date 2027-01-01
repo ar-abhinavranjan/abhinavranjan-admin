@@ -63,6 +63,11 @@ function decodeImage(body) {
     e.status = 400;
     throw e;
   }
+  if (!body.filename.trim() || body.filename.length > 255) {
+    const e = new Error('Image filename must be between 1 and 255 characters');
+    e.status = 400;
+    throw e;
+  }
   const ext = ALLOWED[body.mimeType.toLowerCase()];
   if (!ext) {
     const e = new Error('Only PNG, JPEG and WebP images are accepted');
