@@ -59,8 +59,10 @@ const post = (b, extra) => content({ httpMethod: 'POST', headers: Object.assign(
   assert.strictEqual((await get({ action: 'list' }, false)).statusCode, 401);
   let r = JSON.parse((await get({ action: 'list' })).body);
   assert(r.ok && r.configured && r.files.length >= 8);
-  assert(!r.files.some((f) => /lts_podcasts|blogs\.json/.test(f.path)), 'podcast passwords / blogs not editable');
-  console.log('ok  auth required; allowlist excludes podcasts (passwords) and blogs');
+  assert(!r.files.some((f) => /lts_podcasts/.test(f.path)), 'podcast passwords are not editable');
+  assert(r.files.some((f) => f.path === 'frontend/data/blogs.json'), 'blog listing metadata is editable');
+  assert(r.files.some((f) => f.path === 'frontend/data/instagram-live-count.json'), 'Instagram milestone settings are editable');
+  console.log('ok  auth required; allowlist includes safe portfolio metadata and excludes podcast passwords');
 
   assert.strictEqual((await get({ action: 'get', path: '../../etc/passwd' })).statusCode, 403);
   assert.strictEqual((await get({ action: 'get', path: 'frontend/data/lts_podcasts.json' })).statusCode, 403);
