@@ -156,13 +156,16 @@
       b.classList.toggle('active', b.getAttribute('data-tab') === S.tab);
     });
     if (S.tab === 'overview') {
-      $('viewOverview').hidden = false; $('viewList').hidden = true; $('viewContent').hidden = true;
+      $('viewOverview').hidden = false; $('viewList').hidden = true; $('viewContent').hidden = true; $('viewMedia').hidden = true;
       renderOverview();
     } else if (S.tab === 'content') {
-      $('viewOverview').hidden = true; $('viewList').hidden = true; $('viewContent').hidden = false;
+      $('viewOverview').hidden = true; $('viewList').hidden = true; $('viewContent').hidden = false; $('viewMedia').hidden = true;
       if (window.ARContent) window.ARContent.show();
+    } else if (S.tab === 'media') {
+      $('viewOverview').hidden = true; $('viewList').hidden = true; $('viewContent').hidden = true; $('viewMedia').hidden = false;
+      if (window.ARMedia) window.ARMedia.show();
     } else {
-      $('viewOverview').hidden = true; $('viewContent').hidden = true; $('viewList').hidden = false;
+      $('viewOverview').hidden = true; $('viewContent').hidden = true; $('viewMedia').hidden = true; $('viewList').hidden = false;
       renderList();
       var focusedNote = document.activeElement && document.activeElement.id === 'noteField';
       if (!(quiet && focusedNote)) renderDetail();
