@@ -1,6 +1,6 @@
-# AR. Admin — admin.abhinavranjan.qzz.io
+# AR. Public Portfolio Management (AR. PPM) — admin.abhinavranjan.qzz.io
 
-Private admin panel for **Messages** and **Booking appointments** submitted through the main site.
+Private management console for **AR. Public Portfolio Management (AR. PPM)**, covering portfolio messages, appointment requests, and site content.
 Vanilla HTML/CSS/JS, no build step. Data stays in your private `data-netlify` repo.
 
 ## How it works
