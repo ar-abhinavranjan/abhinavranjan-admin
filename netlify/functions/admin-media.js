@@ -91,7 +91,7 @@ function decodeImage(body) {
     e.status = 415;
     throw e;
   }
-  const base = String(body.filename).replace(/\\.[^.]*$/, '').normalize('NFKD')
+  const base = String(body.filename).replace(/\.[^.]*$/, '').normalize('NFKD')
     .replace(/[^a-zA-Z0-9]+/g, '-').replace(/^-+|-+$/g, '').toLowerCase().slice(0, 48) || 'achievement';
   const unique = crypto.randomBytes(4).toString('hex');
   const filename = `${base}-${Date.now()}-${unique}.${ext}`;
