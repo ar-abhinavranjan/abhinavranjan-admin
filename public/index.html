@@ -71,6 +71,10 @@
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4l10-10-4-4L4 16z"/><path d="M13 7l4 4"/></svg>
         <span>Content</span>
       </button>
+      <button class="tab" data-tab="media" type="button">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/></svg>
+        <span>Media</span>
+      </button>
     </nav>
 
     <section id="viewOverview" class="view"></section>
@@ -98,8 +102,15 @@
       </div>
       <div id="cLayout" class="split" hidden>
         <div class="list-pane">
-          <h2 class="section-title files-title">Site content files</h2>
+          <div class="content-list-heading">
+            <div>
+              <h2 class="section-title files-title">Portfolio content</h2>
+              <p class="small-note">Choose a section to manage its published data.</p>
+            </div>
+            <input id="cFileSearch" type="search" placeholder="Find a section…" aria-label="Find a content section">
+          </div>
           <ul id="cFiles" class="items"></ul>
+          <p id="cFilesEmpty" class="muted center empty" hidden>No matching sections.</p>
         </div>
         <article id="contentEditor" class="detail-pane">
           <button id="cBack" class="btn ghost back" type="button">&larr; Back</button>
@@ -126,11 +137,34 @@
       </div>
     </section>
 
+    <section id="viewMedia" class="view" hidden>
+      <div class="media-heading">
+        <div>
+          <p class="eyebrow">PORTFOLIO ASSETS</p>
+          <h1>Media library</h1>
+          <p class="muted">Upload achievement certificates, event photographs, project artwork and other images directly to the website repository.</p>
+        </div>
+        <div class="media-actions">
+          <button id="mediaRefresh" class="btn ghost" type="button">Refresh library</button>
+          <button id="mediaUploadTrigger" class="btn primary" type="button">Upload image</button>
+          <input id="mediaFileInput" type="file" accept="image/png,image/jpeg,image/webp" hidden>
+        </div>
+      </div>
+      <div class="media-note">
+        <strong>Upload rules</strong>
+        <span>PNG, JPEG or WebP · maximum 4 MB per image · files are saved in <code>images/achievements/</code>.</span>
+        <span>After upload, use “Copy path” or choose the image from a content field’s image picker, then save that content section to publish the reference.</span>
+      </div>
+      <div id="mediaStatus" class="muted small-note" role="status" aria-live="polite">Loading media library…</div>
+      <div id="mediaGrid" class="media-grid"></div>
+    </section>
+
     <p id="lastSync" class="muted sync"></p>
   </div>
 
   <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
   <script src="/admin.js"></script>
   <script src="/content.js"></script>
+  <script src="/media.js"></script>
 </body>
 </html>
