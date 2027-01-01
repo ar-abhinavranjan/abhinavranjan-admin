@@ -53,6 +53,48 @@
     return String(k).replace(/([a-z0-9])([A-Z])/g, '$1 $2').replace(/[_-]+/g, ' ').replace(/^./, function (c) { return c.toUpperCase(); });
   }
   function isObj(v) { return v !== null && typeof v === 'object' && !Array.isArray(v); }
+  function isImageField(key) { return /(image|photo|picture|cover|poster|thumbnail|banner|logo)/i.test(String(key || '')); }
+  function imagePreviewSource(value) {
+    if (typeof value !== 'string') return '';
+    var clean = value.trim();
+    if (/^\/?images\/[a-zA-Z0-9_./-]+$/.test(clean) && clean.indexOf('..') === -1) return clean.charAt(0) === '/' ? clean : '/' + clean;
+    return '';
+  }
+  function addImageTools(wrap, input, assign, label) {
+    var preview = el('img', { className: 'image-field-preview', attrs: { alt: label + ' preview', loading: 'lazy' } });
+    var tools = el('div', { className: 'image-field-tools' });
+    function refreshPreview() {
+      var src = imagePreviewSource(input.value);
+      preview.hidden = !src;
+      if (src) preview.src = src;
+      else preview.removeAttribute('src');
+    }
+    refreshPreview();
+    tools.appendChild(el('button', {
+      className: 'btn small',
+      text: 'Choose image',
+      attrs: { type: 'button' },
+      on: { click: function () {
+        if (!window.ARMedia) { say('Media library is not available', true); return; }
+        window.ARMedia.pick(input.value, function (path) {
+          input.value = path;
+          assign(path);
+          refreshPreview();
+          changed();
+        });
+      } }
+    }));
+    tools.appendChild(el('span', { className: 'muted small-note', text: 'Select from Media or upload a new file.' }));
+    wrap.appendChild(preview);
+    wrap.appendChild(tools);
+  }
+  function templateFor(path) {
+    if (path.indexOf('winnings_page.json') !== -1) return { id: 'new-achievement', title: '', description: '', date: '', image: '#', icon: 'fas fa-award', url: '#' };
+    if (path.indexOf('projects_page.json') !== -1) return { id: 'new-project', name: '', category: 'Others', categoryKey: 'others', entryType: 'Project', status: 'Planned', description: '', tags: [], icon: 'fas fa-folder', image: '#', url: '#' };
+    if (path.indexOf('blogs.json') !== -1) return { id: 'new-blog', title: '', author: '', slug: '', tags: [], date: '', dateModified: '', image: '#', category: '', snippet_file: '', content_path: '', excerpt: '' };
+    if (path.indexOf('socials_page.json') !== -1) return { id: 'new-social', platform: '', url: '', username: '', icon: '', followers: '' };
+    return null;
+  }
   function titleOf(o, i) {
     var keys = ['title', 'name', 'platform', 'label', 'id'];
     for (var k = 0; k < keys.length; k++) if (typeof o[keys[k]] === 'string' && o[keys[k]]) return o[keys[k]];
@@ -69,7 +111,7 @@
   function structural() { render(); refreshBar(); }
 
   /* ---------- generic renderer ---------- */
-  function renderNode(host, value, assign, label, path) {
+  function renderNode(host, value, assign, label, path, fieldKey) {
     if (Array.isArray(value)) return renderArray(host, value, label, path);
     if (isObj(value)) return renderObject(host, value, label, path);
 
@@ -96,6 +138,7 @@
       input.addEventListener('input', function () { assign(input.value); changed(); });
     }
     wrap.appendChild(input);
+    if (isImageField(fieldKey) && typeof value === 'string') addImageTools(wrap, input, assign, label);
     host.appendChild(wrap);
   }
 
@@ -103,7 +146,7 @@
     var box = el('fieldset', { className: 'group' });
     if (label) box.appendChild(el('legend', { text: label }));
     Object.keys(obj).forEach(function (k) {
-      renderNode(box, obj[k], function (v) { obj[k] = v; }, pretty(k), path + '.' + k);
+      renderNode(box, obj[k], function (v) { obj[k] = v; }, pretty(k), path + '.' + k, k);
     });
     host.appendChild(box);
   }
@@ -141,7 +184,7 @@
         card.appendChild(el('summary', { text: (i + 1) + '. ' + titleOf(item, i) }));
         var inner = el('div', { className: 'acard-body' });
         Object.keys(item).forEach(function (k) {
-          renderNode(inner, item[k], function (v) { item[k] = v; }, pretty(k), p + '.' + k);
+          renderNode(inner, item[k], function (v) { item[k] = v; }, pretty(k), p + '.' + k, k);
         });
         inner.appendChild(el('div', { className: 'btn-row' }, [
           mini('Move up', i === 0, function () { swap(arr, i, i - 1); }),
@@ -159,10 +202,14 @@
         box.appendChild(card);
       } else {
         var row = el('div', { className: 'prow' });
-        var input = el('input', { attrs: { type: 'text', autocomplete: 'off', 'aria-label': (label || 'Item') + ' ' + (i + 1) } });
-        input.value = item == null ? '' : String(item);
-        input.addEventListener('input', function () { arr[i] = input.value; changed(); });
-        row.appendChild(input);
+        if (isImageField(path.split('.').pop())) {
+          renderNode(row, item, function (v) { arr[i] = v; }, (label || 'Image') + ' ' + (i + 1), p, path.split('.').pop());
+        } else {
+          var input = el('input', { attrs: { type: 'text', autocomplete: 'off', 'aria-label': (label || 'Item') + ' ' + (i + 1) } });
+          input.value = item == null ? '' : String(item);
+          input.addEventListener('input', function () { arr[i] = input.value; changed(); });
+          row.appendChild(input);
+        }
         row.appendChild(mini('Remove', false, function () { arr.splice(i, 1); }, true));
         box.appendChild(row);
       }
@@ -211,7 +258,10 @@
   function renderFiles() {
     var ul = $('cFiles');
     clear(ul);
-    C.files.forEach(function (f) {
+    var query = ($('cFileSearch') && $('cFileSearch').value || '').trim().toLowerCase();
+    var visible = C.files.filter(function (f) { return !query || (f.label + ' ' + f.path).toLowerCase().indexOf(query) !== -1; });
+    if ($('cFilesEmpty')) $('cFilesEmpty').hidden = visible.length > 0;
+    visible.forEach(function (f) {
       ul.appendChild(el('li', {
         className: 'item' + (f.path === C.path ? ' selected' : ''), attrs: { tabindex: '0', role: 'button' },
         on: {
@@ -238,7 +288,7 @@
       C.path = r.body.path; C.label = r.body.label; C.warn = r.body.warn || '';
       C.sha = r.body.sha; C.draft = r.body.data; C.original = JSON.stringify(C.draft);
       C.open = {}; C.mode = 'form'; C.rawError = '';
-      C.sampleFor = {};
+      C.sampleFor = { root: templateFor(C.path) };
       $('cTitle').textContent = C.label;
       $('cPath').textContent = C.path;
       $('cWarn').textContent = C.warn; $('cWarn').hidden = !C.warn;
@@ -257,9 +307,9 @@
       C.busy = false;
       if (r.body.ok) {
         C.sha = r.body.sha || C.sha; C.original = snapshot();
-        say(r.body.unchanged ? 'No changes to save' : 'Saved. Live in about a minute.');
+        say(r.body.unchanged ? 'No changes to save' : 'Saved to GitHub. The live site will update after its deployment finishes.');
       } else {
-        say(r.body.error || 'Save failed', true);
+        say(r.body.error || (r.status === 409 ? 'This section changed elsewhere. Reload it before saving.' : 'Save failed'), true);
       }
       refreshBar();
     }).catch(function () { C.busy = false; say('Network error', true); refreshBar(); });
@@ -330,6 +380,7 @@
     $('cRevert').addEventListener('click', revert);
     $('cHistBtn').addEventListener('click', showHistory);
     $('cBack').addEventListener('click', function () { $('contentEditor').classList.remove('open'); });
+    $('cFileSearch').addEventListener('input', renderFiles);
     window.addEventListener('beforeunload', function (e) { if (isDirty()) { e.preventDefault(); e.returnValue = ''; } });
 
     api('/api/admin-content?action=list').then(function (r) {
