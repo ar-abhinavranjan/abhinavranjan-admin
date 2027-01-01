@@ -3,9 +3,11 @@
   "version": "1.0.0",
   "private": true,
   "description": "AR. Public Portfolio Management (AR. PPM): portfolio messages, appointments, and content management for abhinavranjan.qzz.io",
-  "engines": { "node": ">=18" },
+  "engines": {
+    "node": ">=18"
+  },
   "scripts": {
-    "test": "node tools/selftest.js && node tools/selftest-content.js",
+    "test": "node tools/selftest.js && node tools/selftest-content.js && node tools/selftest-media.js",
     "make-hash": "node tools/make-hash.js"
   }
 }
