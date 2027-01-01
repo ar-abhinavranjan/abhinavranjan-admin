@@ -1,6 +1,6 @@
 # AR. Public Portfolio Management (AR. PPM) — admin.abhinavranjan.qzz.io
 
-Private management console for **AR. Public Portfolio Management (AR. PPM)**, covering portfolio messages, appointment requests, and site content.
+Private management workspace for **AR. Public Portfolio Management (AR. PPM)**, covering portfolio messages, appointment requests, editable site content, and media uploads.
 Vanilla HTML/CSS/JS, no build step. Data stays in your private `data-netlify` repo.
 
 ## How it works
@@ -73,9 +73,9 @@ Files added for hosting: `netlify.toml` (publish dir, functions, `/api/*` routin
 
 ## Content tab (edit the main site from here)
 
-The **Content** tab edits the main site's JSON data files (achievements/winnings, social media, projects,
-biography, popup, contact settings, FAQ, Q&A, site config) with a form. **Save & publish** commits the change
-to the main site repo, and Netlify redeploys it in about a minute.
+The **Content** workspace edits curated JSON data files in the main site's repository: achievements, social media, projects, biography/books/podcast details, homepage popup, contact settings, FAQ, Q&A, site configuration, blog listing metadata, and Instagram milestone fallback settings. **Save & publish** commits changes to the main site repo; Netlify then builds and publishes the site.
+
+The editor provides searchable sections, expandable records, add / duplicate / reorder / delete controls, image previews and a media picker, a raw JSON mode, and per-file GitHub history with restore.
 
 Setup: add these environment variables to this admin site, then redeploy.
 
@@ -88,13 +88,21 @@ Setup: add these environment variables to this admin site, then redeploy.
 
 Safety rules (enforced on the server, not just in the page):
 - Only files listed in `netlify/functions/content-files.json` can be read or written. Add a line there to allow another JSON file.
-  `lts_podcasts.json` (private podcast passwords) is deliberately **not** listed.
+  `lts_podcasts.json` (private podcast passwords) and raw article HTML are deliberately **not** editable from the workspace.
+- `blogs.json` editing changes article listing metadata only; it does not edit the article HTML or create missing article pages.
+- Instagram milestone settings are editable, but the public milestone is not a real-time follower count unless the separately configured Instagram API returns a live result.
 - No HTML tags, no `javascript:` or `data:` links, size and depth limits, and the top-level structure cannot change.
 - Saves are compare-and-swap on the file version, so an old browser tab cannot overwrite newer edits.
 - Every save is a normal Git commit. **History** lists recent versions and **Restore** republishes an old one.
 - The form editor is generic: it builds fields from whatever is in the file, with Add / Delete / Move / Duplicate for lists.
   **Raw JSON** mode is there for anything unusual.
 - First save of a file may reformat whitespace (indentation, blank lines). Content is unchanged.
+
+## Media library
+
+The **Media** tab lists image assets from the public portfolio repository and uploads new achievement / portfolio images through the signed-in admin session. Uploads are limited to PNG, JPEG and WebP, up to 4 MB each. The server checks MIME type against the image file signature, creates a unique filename, and writes only new files beneath `images/achievements/` using the existing `SITE_GITHUB_TOKEN`. It cannot overwrite or delete existing media. After an upload, choose the image from an image field in the Content editor; the resulting public path is saved with that content record when you select **Save & publish**.
+
+The media endpoint uses the same signed session and same-origin write guard as the other admin actions. No additional environment variables are needed beyond the existing main-site GitHub token and repository settings.
 
 ## Everyday use
 
