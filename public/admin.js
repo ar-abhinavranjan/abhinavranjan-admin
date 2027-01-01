@@ -3,7 +3,7 @@
   'use strict';
 
   var cfg = {
-    appName: 'AR. Admin', subtitle: '', accent: '#d4af37', timezone: 'Asia/Kolkata',
+    appName: 'AR. PPM', subtitle: 'Public Portfolio Management', accent: '#d4af37', timezone: 'Asia/Kolkata',
     locale: 'en-IN', defaultCountryCode: '91', refreshSeconds: 60
   };
   var S = {
